@@ -67,15 +67,19 @@ How the buttons would function:
 
 ```python
 
+# function that define the buttons and their signals
 def buttons(self):
-    button1.triggered.connect(lambda: some_group_functions(trigger='trigger1'))
+    #lambda to pass args
+    button1.triggered.connect(lambda: some_group_functions(trigger='trigger1')) 
     button1.triggered.connect(lambda: some_group_functions(trigger='trigger2'))
 
+# Functions that do button processes
 def func_runner1(self):
     print("do function 1")
 def func_runner2(self):
     print("do function 2")
 
+#switch statement that takes the signals from the buttons
 def some_group_functions(self, trigger):
         switch = {
             'trigger1': self.func_runner1,
@@ -87,10 +91,15 @@ Each button is mapped to a dialog which is in `src\py\dialogs.py`. User input is
 
 example:
 ```python
-From src.py.dialog import *
-dialog = MyNewDialog()
 
+From src.py.dialog import *
+
+# Instantiate the dialog
+dialog = My_new_dialog(**kwargs)
+
+# Execute
 if dialog.exec_():
+    # data from a out function form My_new_dialog in dialogs.py
     user_data = dialog.out()
 
 ```
@@ -99,13 +108,19 @@ Finally intensive processes are passed to a different thread using worker functi
 example:
 ```python
 from src.py.workers import *
-worker = My_New_Worker(**kwargs)
-self.threadingpool.start(worker)
-while self.threadingPool.activeThreadCount() == 1:
-    QtWidgets.QApplication.processEvents()
-    self.statusBar().showMessage("Doing difficult task ...")
-    QtWidgets.QApplication.processEvents()
 
+# Instantiate the new worker
+worker = My_New_Worker(**kwargs)
+
+# add to the threading pool
+self.threadingpool.start(worker)
+
+# Do stuff while thread is running
+while self.threadingPool.activeThreadCount() == 1:
+    QtWidgets.QApplication.processEvents() # keeps gui active
+    self.statusBar().showMessage("Doing difficult task ...")
+
+# Do stuff after process is finished
 if self.threadingPool.waitForDone():
     # rerender and recalculate things 
 
