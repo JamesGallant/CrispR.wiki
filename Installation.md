@@ -74,7 +74,7 @@ def buttons(self):
 def func_runner1(self):
     print("do function 1")
 def func_runner2(self):
-    print("do function 2)
+    print("do function 2")
 
 def some_group_functions(self, trigger):
         switch = {
@@ -110,5 +110,5 @@ if self.threadingPool.waitForDone():
     # rerender and recalculate things 
 
 ```
-This is the general flow of the major functions in Crispinator. The data is then displayed using pandas dataframes to the table widget.
+This is the general flow of the major functions in Crispinator. The data is then displayed using pandas dataframes to the table widget. Once finished add new unit tests in the `tests` folder applicable to the process you worked on. I use the native unit test framework.
 
