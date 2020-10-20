@@ -8,9 +8,9 @@ Welcome the official documentation and user guide for the Crispinator applicatio
 
 ## Quick links
 - [General overview](https://github.com/JamesGallant/CrispR/wiki/General-overview)
-- [Installation]()
-- [Database functions]()
-- [Predicting new guide RNA's]()
-- [Crispr interference]()
-- [External resources]()
-- [About]()
+- [Installation](https://github.com/JamesGallant/CrispR/wiki/Installation)
+- [Database functions](https://github.com/JamesGallant/CrispR/wiki/database)
+- [Predicting new guide RNA's](https://github.com/JamesGallant/CrispR/wiki/Predicting-guide-RNA's)
+- [Crispr interference](https://github.com/JamesGallant/CrispR/wiki/CrisprI)
+- [External resources](https://github.com/JamesGallant/CrispR/wiki/External-resources)
+- [About](https://github.com/JamesGallant/CrispR/wiki/About)
