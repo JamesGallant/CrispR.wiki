@@ -1,0 +1,1 @@
+# This explains how the database works
