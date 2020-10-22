@@ -51,6 +51,7 @@ The dialog class used is `DeleteDatabaseDialog` and takes a list as input which 
 
 Overview: 
 ```python
+from src.py.dialogs import DeleteDatabaseDialog
 
 delete_db_dialog = DeleteDatabaseDialog(database_list=self.availible_databases,
                                         bsgenome_list=self.availible_bsgenome)
