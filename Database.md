@@ -22,3 +22,15 @@ The fasta and gff files can be downloaded from either mycobrowser or NCBI, altho
 
 Once you press okay a R prompt will open which will show the processes that are currently running, once this is closed and the progress bar is finished the database is successfully created. 
 
+## For developers
+
+The main purpose of this function is to create a SQLite3 database for the given organism as well as a BSgenome package that will be saved in the user's R libraries folder on their os, the path is typically at this location: `C:\Users\{user-name}\Documents\R\win-library\4.0`. 
+
+Creating the database triggers from `database_functions(trigger="create_db")` which triggers `create_database_runner()`
+
+I use this because it comes with python and creates files locally, so no worries with external servers. The down side is that the database has to be ported by users between sessions if they would like to share it. The SQLite3 database is stylized after the users input regarding the organisms with underscores as the separator. Example `Mycobacterium_tuberculosis_H37Rv.db`. The three uploaded files are added as tables in the database with the table names as `genes`, `genome` and `gff_file`.
+
+These files are passed to `CreateDatabaseMethod(filepaths, metadata_dict)` which is an imported class from database_tools.The arguments are a dictionary containing the file paths obtained from each upload and the metadata_dict contains a dictionary with the text field information provided by the user. The filepaths creates the SQLite3 database and the metadata is used to create a dcf file for the creation of a BSgenome R package specific to the user's organism. The dcf file is saved in a temporary directory for processing in the Crispinator.py main application. The `BSgenome_worker` class is imported from `workers.py` to create the BSgenome package in a different thread as this is time consuming and uses the R shell. The `BSgenome_worker` class in turn imports the `BSgenome` class which is called from `build_reference.py`. The function `bsgenome_from_seed(seedfile)` takes the dcf file in temporary as a argument and calls the `BSgenome_builder.R` from R script using the `subprocesses` module. All scripts in R are called in this fashion from the R directory. The R shell will build the BSgenome package, tar it and save it in the local_packages directory. This package is subsequently installed in the users global R library directory so it will be available to R. 
+
+So the overall flow for this section would be something like this:
+**Crispinator.py** --> **Dialog** --> **Crispinator.py** --> **Worker.py** --> **build_reference.py** --> **BSgenome_builder.R** 
