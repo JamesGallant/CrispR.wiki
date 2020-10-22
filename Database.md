@@ -24,6 +24,11 @@ Once you press okay a R prompt will open which will show the processes that are 
 
 ## For developers
 
+The overall flow for this section:
+```
+Crispinator.py --> dialogs.py --> Crispinator.py --> Worker.py --> build_reference.py --> BSgenome_builder.R 
+```
+
 The main purpose of this function is to create a SQLite3 database for the given organism as well as a BSgenome package that will be saved in the user's R libraries folder on their os, the path is typically at this location: `C:\Users\{user-name}\Documents\R\win-library\4.0`. 
 
 Creating the database triggers from `database_functions(trigger="create_db")` which triggers `create_database_runner()`
@@ -32,11 +37,38 @@ I use this because it comes with python and creates files locally, so no worries
 
 These files are passed to `CreateDatabaseMethod(filepaths, metadata_dict)` which is an imported class from database_tools. The arguments are a dictionary containing the file paths obtained from each upload and the metadata_dict contains a dictionary with the text field information provided by the user. The filepaths creates the SQLite3 database and the metadata is used to create a dcf file for the creation of a BSgenome R package specific to the user's organism. The dcf file is saved in a temporary directory for processing in the Crispinator.py main application. The `BSgenome_worker` class is imported from `workers.py` to create the BSgenome package in a different thread as this is time consuming and uses the R shell. The `BSgenome_worker` class in turn imports the `BSgenome` class which is called from `build_reference.py`. The function `bsgenome_from_seed(seedfile)` takes the dcf file in temporary as a argument and calls the `BSgenome_builder.R` from R script using the `subprocesses` module. All scripts in R are called in this fashion from the R directory. The R shell will build the BSgenome package, tar it and save it in the local_packages directory. This package is subsequently installed in the users global R library directory so it will be available to R. 
 
-So the overall flow for this section would be something like this:
-```
-Crispinator.py --> dialogs.py --> Crispinator.py --> Worker.py --> build_reference.py --> BSgenome_builder.R 
-```
 # Remove organism
 ## For users
+Removing a organism will delete the database and all it's contents from the application. This is permanent and cannot be undone, however if you do this by accident the database and the BSgenome file might be located in the recycle bin and can be restored from there. To remove a organism click on the **remove organism** icon or **Databases** --> **Remove Database** or **Control s** on the keyboard. This will open a dialog and display the databases and R packages created by the **add organism** method. It is important to choose the correct R package corresponding to the database. Crispinator will try and guess this but be sure to check it. Different databases and packages can be chosen by selecting the items in the drop down menu.
 
 ## For developers
+The overall flow for this section:
+```
+Crispinator.py --> dialogs.py --> Crispinator.py
+```
+The dialog class used is `DeleteDatabaseDialog` and takes a list as input which is obtained on initiation, these lists are `self.availible_databases` and `self.availible_bsgenome`. The users choices are sent back with the `.out` method which returns a dictionary with the keys `database` and `bsgenome` which holds their names as values. These files are deleted and the lists are remade. The package is not deleted from `C:\Users\{user-name}\Documents\R\win-library\4.0` but it does not matter because re installation of the package will be detected automatically by R. This can be implemeted for brevity though.
+
+
+Overview: 
+```python
+
+delete_db_dialog = DeleteDatabaseDialog(database_list=self.availible_databases,
+                                        bsgenome_list=self.availible_bsgenome)
+
+# execute
+if delete_db_dialog.exec_():
+    dicts = delete_db_dialog.out()
+    
+    # clear for whole application
+    self.availible_databases.clear()
+    self.availible_bsgenome.clear()
+
+    # do things and delete files
+
+    # remake for whole application
+    self.availible_databases = [str(os.path.splitext(items)[0]).replace("_", " ") for items in
+                                        os.listdir(os.path.join(self.root, "databases")) if items != "test.db"]
+    self.availible_bsgenome = [str(os.path.splitext(items)[0]) for items in
+                                       os.listdir(os.path.join(self.root, "src", "local_packages"))]
+
+```
