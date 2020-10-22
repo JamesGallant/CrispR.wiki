@@ -34,5 +34,9 @@ These files are passed to `CreateDatabaseMethod(filepaths, metadata_dict)` which
 
 So the overall flow for this section would be something like this:
 ```
-Crispinator.py --> Dialog --> Crispinator.py --> Worker.py --> build_reference.py --> BSgenome_builder.R 
+Crispinator.py --> dialogs.py --> Crispinator.py --> Worker.py --> build_reference.py --> BSgenome_builder.R 
 ```
+# Remove organism
+## For users
+
+## For developers
