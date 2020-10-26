@@ -25,3 +25,13 @@ overview:
 ```
 Crispinator.py --> Dialogs.py --> Crispinator.py --> workers.py --> predict_gRNA.py --> find_gRNA.R --> workers.py --> annotate_off_target.py --> Workers.py --> Crispinator.py
 ```
+Signals:
+- Menubar --> Guide RNA --> Search
+- Toolbar --> predict gRNA
+- Shortcut --> ctrl+H
+
+trigger function:
+grna_functions(trigger='search')
+
+runner function:
+grna_search_runner()
