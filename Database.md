@@ -75,4 +75,91 @@ if delete_db_dialog.exec_():
 ```
 # Import Database
 ## For users
-This function is useful for getting a database from another person running Crispinator. A specific use case is where a database is ahead of your own and you do not want to spend the time searching new PAM sequences. Make sure to first __Remove organism__ before importing a database. 
+This function is useful for getting a database from another person running Crispinator. A specific use case is where a database is ahead of your own and you do not want to spend the time searching new PAM sequences. Make sure to first __Remove organism__ before importing a database. Importing a database requires two files, namely the database ending with a __.db__ extension and a associated BSgenome file ending with __.tar.gz__. Upload these to make this database available for query within Crispinator. 
+
+## For developers
+The sqlite3 database is copied from the user file path which is obtained from the dialog. The filepaths of both the database and the BSgenome R package is held within a dictionary with the keys __database__ and __bsgenome__. The paths are the absolute paths and will be copied in the __databases__ directory or in __src/local_packages__ for the BSgenome file. The last function to run before completion is a command line wrapper for the R function __install_new_R_package(package_name=BSgenome file basename)__.
+
+Overview
+```
+Crispinator.py --> dialogs.py --> Crispinator.py --> workers.py --> install_r_dependencies.py --> Install_custom_bsgenome.R --> Crispinator.py
+```
+
+Signals:
+- Menubar: Databases -->  Import
+- Toolbar: Import databases
+- Shortcut: Ctrl+T
+
+Trigger:
+- import_database_function()
+
+Crispinator.py
+```python
+import os
+from src.py.workers import *
+from src.py.dialogs import *
+
+importer = ImportDatabase()
+
+if importer.exec_():
+    file_paths = importer.out() # capture from dialogs.py using .out() to return dictionary with filepaths
+
+    #pass to workers to install package
+    worker = Install_New_R_Package(package_name=os.path.basename(files['bsgenome'])) # assigns the worker
+```
+
+workers.py
+```python
+from src.py.install_R_dependencies import Installer
+class Install_New_R_Package(QtCore.QRunnable, package_name): #package_name is the basename of the bsgenome package with .tar.gz 
+    def __init__(self):
+        #some init funcs
+        self.installer = Installer(script="install_custom_bsgenome.R") # R script thats called
+
+    def run(self):
+        # call the wrapper script install_r_dependencies that will open the command line
+        self.installer.install_external_bsgenome(bsgenome_path=os.path.join(self.root,
+                                                                            "src", "local_packages",
+                                                                            self.package_name))
+```
+# Export database
+## For users
+This function exports both a database and a BSgenome R package to a folder of your choice. This function is used to transfer a database to another instance of Crispinator that is running an out of date database or that does not have a specific organism installed. Database can be exported either by clicking on databases --> export in the menubar, on the icon with the name export database or by using the shortcut by pressing the control and y key. A dialog asking which database and corresponding BSgenome package should be exported. Crispinator attempts to guess the correct BSgenome package but verify that its the correct one before exporting. Select the file location and save. 
+
+## For developers
+This function copies the sqlite3 database and corresponding BSgenome package from the databases and src/local_packages folder respectively to the file location obtained from a `QFileDialog.getExistingDirectory` object. The specific files to be copied are obtained as two strings returned from the `.files()` function from the `ExportDatabase` class. 
+
+overview
+```
+Crispinator.py --> dialogs.py --> Crispinator.py
+```
+Signals:
+- Menubar --> Database --> export
+- Toolbar --> Export database 
+- shortcut --> Ctrl+y
+
+trigger:
+- exportfiles(trigger="database")
+
+Crispinator.py
+```python
+from src.py.dialogs import ExportDatabase
+import shutil
+
+exporter = ExportDatabase(self)
+
+#trigger the dialog
+if exporter.exec_():  
+    # Prompt user for file destination
+    destination = str(QtWidgets.QFileDialog.getExistingDirectory(self, "Select Directory")) 
+    # .files() returns the basename of database and bsgenome as strings, unpack like so
+    database, bsgenome = exporter.files() 
+    #copy with shutil
+    shutil.copy(os.path.join(self.root, "databases", f"{database}.db"), destination)
+    shutil.copy(os.path.join(self.root, "src", "local_packages", f"{bsgenome}"), destination)
+
+```
+
+# SQL interface
+## For users
+This is a SQL interface to quickly browse the database. To use this feature you need some basic knowledge of the structured query language. It is a very simple interface that is accessed through SQL commands only. I have added some dynamic functionality to do the most basic queries. The __database__ dropdown displays which database is currently connected, directly below the database dropdown is another dropdown that displays the tables in the database. The __genome__ table is the genome wide fasta file, the __genes__ table is a multifasta of all the genes in the genome, the __gff_file__ table is the annotation file, the __global_grna__ table contains all of the guide RNA's present in the database and the __global_offtarget__ table contains all of the offtargets related to the guide RNA's present in __global_grna__. By switching selections of these tables a SQL statement appears that can be used to extract all the data from the chosen table. To learn more about SQL, follow the [w3 tutorial](https://www.w3schools.com/sql/).
