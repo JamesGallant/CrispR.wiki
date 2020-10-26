@@ -35,3 +35,66 @@ trigger function:
 
 runner function:
 `grna_search_runner()`
+
+```python
+from src.py.dialogs import SearchGrnaDialog
+from src.py.workers import FindgRNA_worker
+from src.py.database_tools import Database, CreateDatabaseMethod
+
+# both database and cas9 lists are initiated in __init__
+search_grna = SearchGrnaDialog(database_list=list_of_databases, cas9_list=list_of_cas9)
+
+# Run dialog
+if search_grna.exec_():
+    # Data is collected as a dictionary from the .out() function
+    user_data = search_grna.out()
+    
+    # assigning keys
+    chosen_org = user_data['organism']
+    is_circular = user_data['chromosome']
+    mismatch = user_data['mismatch']
+    pam = user_data['pam']
+    tax_id = user_data['taxonomy_id']
+    cores = user_data['cores']
+
+    # make tempdirs for read/write operations
+    if not "temp" in os.listdir(self.root):
+        os.mkdir(os.path.join(self.root, "temp"))
+        tempdir = os.path.join(self.root, "temp")
+
+    #write the genome, gff and multigene fasta files to this directory, required by R
+
+    # populate and write a configuration file to the tempdir. This config file is passed to worker funcitons
+    config_file = {
+                'organism': [f"{genus} {species} {strain}"], # Organism name all fields required
+                'taxonomy_id': [tax_id], 
+                'circular_chromosome': [is_circular], #Bool
+                'input_file': [os.path.join(tempdir, f"{chosen_org_modified}_genes.fasta")], # path to multigene fasta in tempdir
+                'gff_file': [os.path.join(tempdir, f"{chosen_org_modified}.gff")], # path to gff in tempdir
+                'find_gRNA_with_cutsites': ["FALSE"], # True to force cutsites
+                'find_paired_gRNA': ["FALSE"], # True to force paired
+                'BSgenome': [bsgenome_package], # Name of installed BSgenome package
+                'chromosomes_to_search': ["all"], # Can selectively search chroms
+                'min_gap': [0], # defaults from CrisprSeek package
+                'max_gap': [20], # defaults from CrisprSeek package 
+                'gRNA_size': [20], # defaults from CrisprSeek package
+                'max_mismatch_gRNA': [mismatch], 
+                'PAM_sequence': [pam],
+                'PAM_length': [len(pam)],
+                'n.cores': [cores],
+                'scoring_method': ["CFDscore"] # leave here so it doesnt break, we don't use it though
+            }
+    # write the config to temp
+    # Run the worker
+    findgRNA_worker = FindgRNA_worker()
+       
+    # Once the thread is completed
+    #Connect to a database
+    database = Database(database=chosen_org_modified)
+    # run the function to create the tables
+    database.create_gRNA_database(summary=os.path.join(global_gRNA, "Summary.xls"),
+                                          offtarget=os.path.join(global_gRNA, "OfftargetAnalysis.txt"),
+                                          config_file=os.path.join(tempdir, "config.txt"))     
+
+
+```
