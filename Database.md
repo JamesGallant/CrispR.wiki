@@ -73,3 +73,6 @@ if delete_db_dialog.exec_():
                                        os.listdir(os.path.join(self.root, "src", "local_packages"))]
 
 ```
+# Import Database
+## For users
+This function is useful for getting a database from another person running Crispinator. A specific use case is where a database is ahead of your own and you do not want to spend the time searching new PAM sequences. Make sure to first __Remove organism__ before importing a database. 
