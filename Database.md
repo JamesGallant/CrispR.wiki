@@ -163,3 +163,68 @@ if exporter.exec_():
 # SQL interface
 ## For users
 This is a SQL interface to quickly browse the database. To use this feature you need some basic knowledge of the structured query language. It is a very simple interface that is accessed through SQL commands only. I have added some dynamic functionality to do the most basic queries. The __database__ dropdown displays which database is currently connected, directly below the database dropdown is another dropdown that displays the tables in the database. The __genome__ table is the genome wide fasta file, the __genes__ table is a multifasta of all the genes in the genome, the __gff_file__ table is the annotation file, the __global_grna__ table contains all of the guide RNA's present in the database and the __global_offtarget__ table contains all of the offtargets related to the guide RNA's present in __global_grna__. By switching selections of these tables a SQL statement appears that can be used to extract all the data from the chosen table. To learn more about SQL, follow the [w3 tutorial](https://www.w3schools.com/sql/).
+
+The SQL interface can be accessed in the following ways:
+- Menubar --> Database --> SQL
+- Toolbar --> SQL
+- Control + D
+
+## For developers
+Any SQL query you can fit on one line is valid. The queries run in different threads to stop the UI from locking. The data will be displayed in the main window. The SQL queries are not sanitized and queries like `DROP TABLE _table name_` is valid at this point. The data is displayed in a `QTableView()` object that takes a custom model that displays data from a pandas dataframe. As such, the database is accessed with pandas SQL interface. 
+
+overview 
+```
+Crispinator.py --> dialogs.py --> workers.py --> database_tools.py --> dialogs.py
+```
+Signals:
+- Menubar --> Database --> SQL
+- Toolbar --> SQL
+- Ctrl+D
+
+Triggers:
+- database_functions(trigger="sql")
+
+Crispinator.py
+```python
+from src.py.dialogs import * 
+
+# signals..
+
+def database_functions(trigger):
+    # other triggers...
+    if trigger == "sql":
+        sql_dialog_function()
+
+def sql_dialog_function():
+    #SQLDialog from dialogs.py
+    sql_dialog = SQLDialog(database_list=list_of_databases_in_databases_folder)
+    
+    #trigger the dialog
+    sql_dialog.exec_()
+
+```
+dialogs.py
+```python
+import pandas as pd
+
+from PyQt5 import QtWidgets, QtGui, QtCore
+from src.py.pandashandler import PandasModel
+from src.py.workers import CustomSQL_worker
+
+class SQLDialog(QtWidgets.QDialog):
+    def __init__(self, list_of_databases_in_databases_folder):
+        # init methods
+    # Functions to make everything work
+    #running in a worker just in case query takes long to complete
+    def run_sql(self):
+        #assign worker, str:database_file is the user selected file, str:statement is the SQL query
+        worker = CustomSQL_worker(database=database_file, sql_query=statement) # calls a SQL query through pandas and writes to tempfile
+        self.threadingPool.start(worker)
+        
+        # read the tempfile
+        self.dataframe = pd.read_csv(filepath_or_buffer=os.path.join(self.root, "temp", "query.txt"), sep=",")
+        # create the custom model
+        model = PandasModel(self.dataframe)
+        # Display the model
+        self.tableView.setModel(model)
+```
