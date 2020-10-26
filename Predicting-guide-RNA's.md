@@ -12,4 +12,8 @@ The guide RNA database can be populated by navigating in the menubar --> Guide R
 |mismatches| The maximum number of mismatches to tolerate|
 |Cores| Number of cores to use, default is half of the cores in your system|
 |Circular| Is the genome linear or ciruclar|
-|Organism| The organism that you would like guide RNA's for, to create a organism see
+|Organism| The organism that you would like guide RNA's for, to create a organism see [databases page](https://github.com/JamesGallant/CrispR/wiki/Database)|
+|Taxonomy ID| The taxonomy ID for your organism. Can be found on [NCBI](https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi)|
+|Lookup taxonomy ID | Crispinator will attempt to find the taxonomy ID based on your organism automatically, may differ from NCBI |
+
+Searching the guide RNA's will take a while, if it seems like the program is frozen, its not. Its done searching once the progress bar at the bottom of the screen has returned to zero. The system is now ready to do new operations. 
