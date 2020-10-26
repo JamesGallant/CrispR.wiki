@@ -31,7 +31,7 @@ Signals:
 - Shortcut --> ctrl+H
 
 trigger function:
-grna_functions(trigger='search')
+`grna_functions(trigger='search')`
 
 runner function:
-grna_search_runner()
+`grna_search_runner()`
